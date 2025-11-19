@@ -1,7 +1,19 @@
 import { GoogleGenAI, Type } from "@google/genai";
 
+// Helper to safely access process.env without crashing in browser if not polyfilled
+const getEnvVar = (key: string) => {
+  try {
+    if (typeof process !== 'undefined' && process.env) {
+      return process.env[key] || '';
+    }
+  } catch (e) {
+    return '';
+  }
+  return '';
+};
+
 // Check both variable names to be safe
-const apiKey = process.env.API_KEY || process.env.GEMINI_API_KEY || ''; 
+const apiKey = getEnvVar('API_KEY') || getEnvVar('GEMINI_API_KEY') || ''; 
 
 // Initialize conditionally to prevent "Black Screen" crash on boot
 let ai: GoogleGenAI | null = null;
