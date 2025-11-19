@@ -1,12 +1,24 @@
 import { GoogleGenAI, Type } from "@google/genai";
 
-// Using process.env.API_KEY as strictly required
-const apiKey = process.env.API_KEY || ''; 
-const ai = new GoogleGenAI({ apiKey });
+// Check both variable names to be safe
+const apiKey = process.env.API_KEY || process.env.GEMINI_API_KEY || ''; 
+
+// Initialize conditionally to prevent "Black Screen" crash on boot
+let ai: GoogleGenAI | null = null;
+
+try {
+    if (apiKey) {
+        ai = new GoogleGenAI({ apiKey });
+    } else {
+        console.warn("Nexus AI Protocol: API Key missing. Neural features disabled.");
+    }
+} catch (e) {
+    console.error("Nexus AI Initialization Failure:", e);
+}
 
 export const generateRoadmapAI = async (topic: string, userLevel: string = "Intermediate") => {
-  if (!apiKey) {
-    console.warn("AI Service skipped: No API Key");
+  if (!ai) {
+    console.error("AI Operation Aborted: Neural Link Offline (No API Key)");
     return null;
   }
 
@@ -75,7 +87,7 @@ export const generateRoadmapAI = async (topic: string, userLevel: string = "Inte
 };
 
 export const askAiAssistant = async (query: string, context: string) => {
-    if (!apiKey) return "AI Offline (No Key)";
+    if (!ai) return "Neural Link Offline. Check API Key.";
     
     try {
         const response = await ai.models.generateContent({
@@ -90,7 +102,7 @@ export const askAiAssistant = async (query: string, context: string) => {
 };
 
 export const modifyNoteContent = async (content: string, instruction: string) => {
-    if (!apiKey) return content;
+    if (!ai) return content;
     try {
         const response = await ai.models.generateContent({
             model: 'gemini-2.5-flash',
@@ -109,7 +121,7 @@ export const modifyNoteContent = async (content: string, instruction: string) =>
 };
 
 export const generateNoteTags = async (content: string) => {
-    if (!apiKey) return ["AI_Error"];
+    if (!ai) return ["Offline"];
     try {
         const response = await ai.models.generateContent({
             model: 'gemini-2.5-flash',
