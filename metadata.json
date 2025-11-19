@@ -1,0 +1,8 @@
+{
+  "name": "Copy of Copy of Copy of Copy of Copy of Copy of Copy of Copy of Nexus: Legendary Roadmap AI",
+  "description": "The most advanced, futuristic, and AI-powered roadmap planner for students. Features liquid UI, local storage, and Gemini AI integration.",
+  "requestFramePermissions": [
+    "microphone",
+    "geolocation"
+  ]
+}
